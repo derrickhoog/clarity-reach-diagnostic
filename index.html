@@ -1193,7 +1193,14 @@
 
   document.getElementById("back-to-start-btn").addEventListener("click", function() {
     saveSession();
-    showStart();
+    if (currentItemIndex > 0) {
+      currentItemIndex--;
+      renderCurrentItem();
+      renderSidebar();
+      scrollToTop();
+    } else {
+      showStart();
+    }
   });
 
   document.getElementById("view-results-btn").addEventListener("click", function() {
