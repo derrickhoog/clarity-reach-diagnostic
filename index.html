@@ -478,45 +478,95 @@
   .results-columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 32px;
+    gap: 48px;
     margin-bottom: 36px;
   }
-  .results-col-title {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #DD3434;
-    margin-bottom: 16px;
+  .results-col-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     padding-bottom: 10px;
     border-bottom: 1px solid #E0DBD4;
+    margin-bottom: 10px;
+  }
+  .results-col-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #1C1C1C;
+  }
+  .results-col-avg { font-size: 12px; color: rgba(0,0,0,0.4); }
+  .results-col-avg strong { font-size: 18px; font-weight: 800; color: #DD3434; margin-right: 2px; }
+  .chart-axis {
+    display: grid;
+    grid-template-columns: 96px 1fr 22px;
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+  .chart-axis-scale { display: flex; }
+  .chart-axis-scale i {
+    flex: 1;
+    text-align: right;
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(0,0,0,0.25);
   }
   .results-pillar-title {
+    display: flex;
+    justify-content: space-between;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(0,0,0,0.3);
-    margin: 14px 0 6px;
+    color: rgba(0,0,0,0.35);
+    margin: 18px 0 6px;
   }
-  .results-item-row {
-    display: flex;
-    align-items: center;
+  .bar-row {
+    display: grid;
+    grid-template-columns: 96px 1fr 22px;
     gap: 10px;
-    padding: 7px 0;
-    border-bottom: 1px solid #EDEAE5;
+    align-items: center;
+    padding: 5px 0;
   }
-  .results-swatch {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    flex-shrink: 0;
-    display: inline-block;
+  .bar-label { font-size: 13px; font-weight: 600; color: #1C1C1C; }
+  .bar-track {
+    position: relative;
+    height: 18px;
+    border-radius: 3px;
+    background:
+      linear-gradient(90deg, transparent calc(20% - 1px), #E0DBD4 calc(20% - 1px), #E0DBD4 20%, transparent 20%,
+        transparent calc(40% - 1px), #E0DBD4 calc(40% - 1px), #E0DBD4 40%, transparent 40%,
+        transparent calc(60% - 1px), #E0DBD4 calc(60% - 1px), #E0DBD4 60%, transparent 60%,
+        transparent calc(80% - 1px), #E0DBD4 calc(80% - 1px), #E0DBD4 80%, transparent 80%),
+      #EAE6E0;
+    overflow: hidden;
   }
-  .results-item-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #1C1C1C;
+  .bar-fill {
+    height: 100%;
+    width: 0;
+    background: #DD3434;
+    border-radius: 3px;
+    transition: width 0.7s cubic-bezier(.2,.7,.2,1);
+  }
+  .bar-fill.is-low { background: #1C1C1C; }
+  .bar-track.is-notsure {
+    background: repeating-linear-gradient(45deg, #E6E1DA, #E6E1DA 5px, #EFEBE5 5px, #EFEBE5 10px);
+    display: flex; align-items: center; padding-left: 8px;
+  }
+  .bar-note { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(0,0,0,0.45); }
+  .bar-track.is-empty { background: transparent; border: 1.5px dashed #D3CEC4; }
+  .bar-value { font-size: 13px; font-weight: 800; color: #1C1C1C; text-align: right; font-variant-numeric: tabular-nums; }
+  .chart-legend {
+    display: flex; gap: 18px; flex-wrap: wrap;
+    font-size: 11px; color: rgba(0,0,0,0.45);
+    margin: -14px 0 28px;
+  }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  @media (max-width: 760px) {
+    .results-columns { grid-template-columns: 1fr; gap: 32px; }
+    .results-wrap { padding: 32px 20px 48px; }
   }
   .summary-block {
     background: #EDEAE5;
@@ -637,6 +687,11 @@
     </div>
 
     <div class="results-columns" id="results-columns"></div>
+    <div class="chart-legend">
+      <span><i style="background:#DD3434"></i>Confident (3&ndash;5)</span>
+      <span><i style="background:#1C1C1C"></i>Gap (1&ndash;2)</span>
+      <span><i style="background:repeating-linear-gradient(45deg,#D9D4CC,#D9D4CC 3px,#EFEBE5 3px,#EFEBE5 6px)"></i>Not sure</span>
+    </div>
 
     <div class="summary-block">
       <p id="summary-note"></p>
@@ -911,6 +966,12 @@
     if (clientEl) clientEl.textContent = [session.userName, session.orgName].filter(Boolean).join(" — ") || "";
   }
 
+  function avgOf(items) {
+    var nums = items.map(function(it) { return session.answers[it.id]; }).filter(function(v) { return typeof v === "number"; });
+    if (!nums.length) return null;
+    return nums.reduce(function(a, b) { return a + b; }, 0) / nums.length;
+  }
+
   // ---------- RENDER RESULTS ----------
   function renderResults() {
     document.getElementById("results-client").textContent = [session.userName, session.orgName].filter(Boolean).join(" — ") || "";
@@ -927,48 +988,74 @@
       var col = document.createElement("div");
       col.className = "results-col";
 
-      var colTitle = document.createElement("div");
-      colTitle.className = "results-col-title";
-      colTitle.textContent = side;
-      col.appendChild(colTitle);
+      var sideItems = ITEMS.filter(function(it) { return it.side === side; });
+      var sideAvg = avgOf(sideItems);
+
+      var head = document.createElement("div");
+      head.className = "results-col-head";
+      head.innerHTML = '<span class="results-col-title">' + side + '</span>' +
+        '<span class="results-col-avg"><strong>' + (sideAvg === null ? "\u2014" : sideAvg.toFixed(1)) + '</strong> / 5 avg</span>';
+      col.appendChild(head);
+
+      var axis = document.createElement("div");
+      axis.className = "chart-axis";
+      axis.innerHTML = "<span></span><div class='chart-axis-scale'><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></div><span></span>";
+      col.appendChild(axis);
 
       var pillars = [];
-      ITEMS.forEach(function(it) {
-        if (it.side === side && pillars.indexOf(it.pillar) === -1) pillars.push(it.pillar);
-      });
+      sideItems.forEach(function(it) { if (pillars.indexOf(it.pillar) === -1) pillars.push(it.pillar); });
 
       pillars.forEach(function(pillar) {
-        if (pillar) {
-          var pTitle = document.createElement("div");
-          pTitle.className = "results-pillar-title";
-          pTitle.textContent = pillar;
-          col.appendChild(pTitle);
-        }
-        ITEMS.filter(function(it) { return it.side === side && it.pillar === pillar; }).forEach(function(item) {
-          var row = document.createElement("div");
-          row.className = "results-item-row";
+        var pItems = sideItems.filter(function(it) { return it.pillar === pillar; });
+        var pAvg = avgOf(pItems);
+        var pTitle = document.createElement("div");
+        pTitle.className = "results-pillar-title";
+        pTitle.innerHTML = '<span>' + pillar + '</span><span>' + (pAvg === null ? "" : "avg " + pAvg.toFixed(1)) + '</span>';
+        col.appendChild(pTitle);
+
+        pItems.forEach(function(item) {
           var value = session.answers[item.id];
-          var swatch = document.createElement("span");
-          swatch.className = "results-swatch";
-          if (value === "notsure") {
-            swatch.style.background = "#1C1C1C";
-          } else if (value) {
-            swatch.style.background = SCALE_COLOR[value];
-          } else {
-            swatch.style.background = "transparent";
-            swatch.style.border = "1.5px dashed #C9C4B6";
-          }
+          var row = document.createElement("div");
+          row.className = "bar-row";
+
           var label = document.createElement("span");
-          label.className = "results-item-label";
+          label.className = "bar-label";
           label.textContent = item.header;
-          row.appendChild(swatch);
+
+          var track = document.createElement("div");
+          track.className = "bar-track";
+          var val = document.createElement("span");
+          val.className = "bar-value";
+
+          if (value === "notsure") {
+            track.classList.add("is-notsure");
+            track.innerHTML = '<span class="bar-note">Not sure</span>';
+            val.textContent = "?";
+          } else if (typeof value === "number") {
+            var fill = document.createElement("div");
+            fill.className = "bar-fill" + (value <= 2 ? " is-low" : "");
+            fill.setAttribute("data-w", (value / 5 * 100) + "%");
+            track.appendChild(fill);
+            val.textContent = value;
+          } else {
+            track.classList.add("is-empty");
+            val.textContent = "\u2014";
+          }
+
           row.appendChild(label);
+          row.appendChild(track);
+          row.appendChild(val);
           col.appendChild(row);
         });
       });
 
       columnsContainer.appendChild(col);
     });
+
+    // Animate bars in
+    setTimeout(function() {
+      columnsContainer.querySelectorAll(".bar-fill").forEach(function(f) { f.style.width = f.getAttribute("data-w"); });
+    }, 30);
 
     renderSummaryNote();
   }
