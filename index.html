@@ -1020,6 +1020,7 @@
       }
     });
     wrap.appendChild(notsureBtn);
+    updateProgress();
   }
 
   function scrollToTop() {
@@ -1029,24 +1030,18 @@
 
   // ---------- PROGRESS ----------
   function updateProgress() {
-    var answeredCount = Object.keys(session.answers).length;
-    var pct = Math.round((answeredCount / ITEMS.length) * 100);
+    var pos = currentItemIndex + 1;
+    var pct = Math.round((pos / ITEMS.length) * 100);
     var fillEl = document.getElementById("progress-fill");
     if (fillEl) fillEl.style.width = pct + "%";
     var answeredEl = document.getElementById("progress-answered");
-    if (answeredEl) answeredEl.textContent = answeredCount;
+    if (answeredEl) answeredEl.textContent = pos;
     var totalEl = document.getElementById("progress-total");
     if (totalEl) totalEl.textContent = ITEMS.length;
     var footerCount = document.getElementById("footer-count");
-    if (footerCount) footerCount.textContent = answeredCount + " / " + ITEMS.length;
+    if (footerCount) footerCount.textContent = pos + " / " + ITEMS.length;
     var clientEl = document.getElementById("topbar-client");
-    if (clientEl) clientEl.textContent = [session.userName, session.orgName].filter(Boolean).join(" — ") || "";
-  }
-
-  function avgOf(items) {
-    var nums = items.map(function(it) { return session.answers[it.id]; }).filter(function(v) { return typeof v === "number"; });
-    if (!nums.length) return null;
-    return nums.reduce(function(a, b) { return a + b; }, 0) / nums.length;
+    if (clientEl) clientEl.textContent = [session.userName, session.orgName].filter(Boolean).join(" \u2014 ") || "";
   }
 
   // ---------- RENDER RESULTS ----------
